@@ -516,11 +516,9 @@ vim.keymap.set('n', '<leader>Ay', function()
     print("Copied path to clipboard: " .. filepath)
     end, { desc = "Copy file path to Wayland clipboard" })
 
--- Hard-wrap text
-vim.keymap.set({'n', 'v'}, '<C-,>', function()
-    vim.cmd('normal! V')
-    vim.cmd("'<,'>w !hard-wrap-text")
-    end, { desc = "Run hard-wrap-text script" })
+-- Hard-wrap (reflow) text
+vim.keymap.set('n', '<C-,>', 'gqq', { desc = "Reflow line" })
+vim.keymap.set('v', '<C-,>', 'gq', { desc = "Reflow selection" })
 
 -- Markdown Paste command (<space>p)
 vim.keymap.set(
