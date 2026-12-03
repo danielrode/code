@@ -96,7 +96,7 @@ abbr --add gemini-browser amfora
 abbr --add wifim nmtui-connect
 
 # Make commonly used flags/cmd settings default
-abbr --add cl cal -n 6
+abbr --add cl cal --months 9 --span
 abbr --add r R --vanilla
 abbr --add progress progress --monitor \
     --additional-command cksum \
