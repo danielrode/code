@@ -528,6 +528,6 @@ vim.keymap.set(
     { desc = "Paste markdown output" })
 
 -- Replace selection with clipboard contents
-vim.keymap.set({'v'}, 'R', '"_d"+P',
+vim.keymap.set({'v'}, 'R', '"_c<C-r>+<esc>`[v`]h',
     { desc = 'Replace selection with clipboard contents' })
 
