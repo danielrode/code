@@ -13,6 +13,10 @@
 	wdiff = wd
 	s = status
 	br = branch
+    sw = switch
+    ch = cherry-pick
+    cm = commit -m
+    a = add
 [core]
 	pager = delta
 [credential]
