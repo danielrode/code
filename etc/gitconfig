@@ -17,6 +17,7 @@
     ch = cherry-pick
     cm = commit -m
     a = add
+    d = diff
 [core]
 	pager = delta
 [credential]
