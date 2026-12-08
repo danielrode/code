@@ -159,7 +159,7 @@ print("Access Immich at http://localhost:2283/")
 cmd = (
     'podman-compose',
     '--no-ansi',
-    '--podman-pull-args=--pull=missing',
+    '--podman-pull-args=--policy=newer',
     '--project-name=' + EXE_NAME,
     '--file=-',
     'up',
