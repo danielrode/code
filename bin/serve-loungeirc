@@ -1,21 +1,31 @@
 #!/usr/bin/env bash
 # author: daniel rode
+# dependencies: podman
 # created: 10 may 2025
-# updated: 24 may 2026
-
-
-# Run IRC client.
-
-
-# DOC (setup):
-# sudo loginctl enable-linger $(whoami)
-#
-# DOC (add IRC user):
-# podman exec --user node -it loungeirc thelounge add MrLiDAR
+# updated: 08 dec 2026
 
 
 DATA_DIR="$HOME/.appdata/loungeirc"
 
+
+tee ~/.config/systemd/user/serve-loungeirc.service <<EOF
+[Unit]
+Description=The Lounge IRC
+After=network.target
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=33
+ExecStart=%h/code/bin/serve-loungeirc
+
+[Install]
+WantedBy=default.target
+EOF
+systemctl --user enable serve-loungeirc.service
+
+echo "On first run, call:"
+echo "podman exec --user node -it loungeirc thelounge add MrLiDAR"
 
 mkdir -p "$DATA_DIR"
 args=(

@@ -1,0 +1,2 @@
+daniel ALL=(root) NOPASSWD: /usr/bin/reboot
+daniel ALL=(root) NOPASSWD: /usr/bin/poweroff

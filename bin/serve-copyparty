@@ -2,10 +2,33 @@
 # author: daniel rode
 # dependencies: podman, podman-compose, ~/.nunyuh
 # created: 15 may 2026
-# updated: 24 may 2026
+# updated: 07 dec 2026
 
 
-# Run copyparty server.
+# TODO
+
+# todo put under serve_copyparty user home directory and have that user's systemd user instance start it on boot, but make the unit file owned by daniel user and only readable by serve_copyparty user (not writable by them)
+"""
+[Unit]
+Description=Serve Copy Party
+After=network.target
+
+[Service]
+Type=simple
+User=serve_copyparty
+Restart=on-failure
+RestartSec=33
+ExecStart=/usr/local/bin/serve-copyparty
+
+[Install]
+WantedBy=default.target
+"""
+
+print("TODO")
+exit(1)
+
+
+"""Run copyparty server."""
 
 
 import os

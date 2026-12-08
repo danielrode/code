@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # author: daniel rode
 # created: 12 jan 2026
-# updated: 18 aug 2026
+# updated: 07 dec 2026
 
 
-# Install system files.
+"""Install system files."""
 
 
 import os
@@ -23,25 +23,36 @@ except KeyError:
 DEFAULT_D_CHMOD = '0755'
 DEFAULT_F_CHMOD = '0644'
 PERMS = {
-    Path('/etc/ssh/sshd_config.d/'):               '0700',
-    Path('/etc/ssh/sshd_config.d/99-harden.conf'): '0600',
-    Path('/etc/sv/cgroup1000/run'):                '0755',
-    Path('/etc/sv/cgroup1000/log/run'):            '0755',
-    Path('/usr/local/bin/serve-joplin'):           '0755',
-    Path('/usr/local/bin/serve-mumble'):           '0755',
-    Path('/usr/local/bin/serve-wishlist'):         '0755',
-    Path('/usr/local/bin/serve-copyparty'):        '0755',
-    Path('/usr/local/bin/btrfs-subvol-del'):       '0755',
+    '0755': [
+        Path('/etc/sv/cgroup1000/run'),
+        Path('/etc/sv/cgroup1000/log/run'),
+        *filter(
+            lambda x: x.is_file(),
+            Path('/usr/local/bin/').glob('*'),
+        ),
+    ],
+    '0700': [
+        Path('/etc/ssh/sshd_config.d/'),
+    ],
+    '0600': [
+        *filter(
+            lambda x: x.is_file(),
+            Path('/etc/ssh/sshd_config.d/').glob('*'),
+        ),
+    ],
+    '0660': [
+        *filter(
+            lambda x: x.is_file(),
+            Path('/etc/sudoers.d/').glob('*'),
+        ),
+    ],
 }
 
 
 def get_perms(fp):
-    try:
-        return PERMS[fp]
-    except KeyError:
-        if fp.is_dir():
-            return DEFAULT_D_CHMOD
-        return DEFAULT_F_CHMOD
+    if fp.is_dir():
+        return DEFAULT_D_CHMOD
+    return DEFAULT_F_CHMOD
 
 
 # Verify script is being run as root
@@ -68,3 +79,10 @@ for fp in Path('.').rglob('*'):
         cmd += [str(fp)]
     cmd += [str(dst)]
     sp.run([*cmd], check=True)
+
+# Set permissions
+for perm, fp_set in PERMS.items():
+    sp.run(
+        ('chmod', '--changes', perm, '--', *(str(i) for i in fp_set)),
+        check=True,
+    )

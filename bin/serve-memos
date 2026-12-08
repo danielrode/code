@@ -2,7 +2,7 @@
 # author: daniel rode
 # dependencies: podman, crun-krun, ~/.nunyuh
 # created: 24 may 2026
-# updated: 21 aug 2026
+# updated: 08 dec 2026
 
 
 """Setup and run containerized Memos server.
@@ -97,9 +97,14 @@ id app_{shlex.quote(APP_NAME)} &>/dev/null || \\
 usermod -a -G app_{shlex.quote(APP_NAME)} {shlex.quote(USER)}
 loginctl enable-linger app_{shlex.quote(APP_NAME)}
 
-# Install systemd service file
-umask 0022
-tee <<'EOF' > /etc/systemd/user/app_{shlex.quote(APP_NAME)}.service
+# Allow current user to login as service user
+tee <<'EOF' > /etc/sudoers.d/app_{shlex.quote(APP_NAME)}
+{USER} ALL=(app_{APP_NAME}) NOPASSWD: ALL
+EOF
+sudo chmod 440 /etc/sudoers.d/app_{shlex.quote(APP_NAME)}
+"""
+
+SYSTEMD_UNIT = f"""\
 [Unit]
 Description=app_{APP_NAME}
 Requires=dbus.socket
@@ -113,13 +118,6 @@ ExecStart=/usr/bin/podman start app_{APP_NAME}
 ExecStop=/usr/bin/podman stop app_{APP_NAME}
 [Install]
 WantedBy=default.target
-EOF
-
-# Allow current user to login as service user
-tee <<'EOF' > /etc/sudoers.d/app_{shlex.quote(APP_NAME)}
-{USER} ALL=(app_{APP_NAME}) NOPASSWD: ALL
-EOF
-sudo chmod 440 /etc/sudoers.d/app_{shlex.quote(APP_NAME)}
 """
 
 
@@ -134,20 +132,16 @@ def con_fmt_sh(con):
 
 
 # Run setup code that needs to be run as root
-try:
-    app_user_id = pwd.getpwnam(f'app_{APP_NAME}').pw_uid
-except KeyError:
-    app_user_id = None
-
-if any((
-    app_user_id is None,
-    not Path(f'/etc/systemd/user/app_{APP_NAME}.service').exists(),
-)):
-    # TODO check if service file contents
-    sp.run(
-        ('sudo', 'bash'),
-        check=True, text=True, input=SETUP_ROOT_SH_PAYLOAD,
-    )
+while True:
+    try:
+        app_user_id = pwd.getpwnam(f'app_{APP_NAME}').pw_uid
+    except KeyError:
+        sp.run(
+            ('sudo', 'bash'),
+            check=True, text=True, input=SETUP_ROOT_SH_PAYLOAD,
+        )
+    else:
+        break
 
 # Define function to run commands as app user
 app_user_id = pwd.getpwnam(f'app_{APP_NAME}').pw_uid
@@ -170,6 +164,16 @@ def run_app_user(cmd_part2, check=True, **kwargs):
     p = sp.run(cmd, check=check, **kwargs)
 
     return p
+
+# Install systemd service file
+run_app_user(('mkdir', '-p', f'/home/app_{APP_NAME}/.config/systemd/user/'))
+run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/'))
+run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/'))
+run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/'))
+run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/user/'))
+fp = Path(f'/home/app_{APP_NAME}/.config/systemd/user/app_{APP_NAME}.service')
+fp.write_text(SYSTEMD_UNIT)
+fp.chmod(0o640)  # TODO app user could just delete file then write diff one
 
 # Cleanup Podman storage
 run_app_user((
