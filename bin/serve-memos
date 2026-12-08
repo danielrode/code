@@ -181,7 +181,6 @@ run_app_user((
         set -e
         set -x
         podman volume prune --force
-        podman image prune --force
     ''',
 ))
 

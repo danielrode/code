@@ -207,6 +207,15 @@ run_app_user(
     input=SYSTEMD_UNIT,
 )
 
+# Cleanup Podman storage
+run_app_user((
+    'bash', '-c', '''
+        set -e
+        set -x
+        podman volume prune --force
+    ''',
+))
+
 # Write container spawning script
 INIT_CON_SH_FP.touch()
 INIT_CON_SH_FP.chmod(0o775)
@@ -220,7 +229,7 @@ INIT_CON_SH_FP.write_text('#!/usr/bin/env bash\nexec ' + ' '.join(
 
         # Workaround logging issue
         # https://github.com/podman-container-tools/image_build/issues/75
-        mkdir /etc/containers/containers.conf.d
+        mkdir -p /etc/containers/containers.conf.d
         printf '[containers]\\nlog_driver = "k8s-file"\\n' \
             > /etc/containers/containers.conf.d/99-logger-fix.conf
 
