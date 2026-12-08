@@ -180,8 +180,7 @@ while True:
 unit_fp = Path(
     f"/home/app_{APP_NAME}/.config/systemd/user/app_{APP_NAME}.service"
 )
-unit_fp.parent.mkdir(mode=775, parents=True, exist_ok=True)
-# TODO app user could just delete file then write diff one
+unit_fp.parent.mkdir(mode=770, parents=True, exist_ok=True)
 run_app_user(
     ('tee', str(unit_fp)),
     input=SYSTEMD_UNIT,

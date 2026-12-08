@@ -198,15 +198,14 @@ while True:
         break
 
 # Install systemd service file
-run_app_user(('mkdir', '-p', f'/home/app_{APP_NAME}/.config/systemd/user/'))
-run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/'))
-run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/'))
-run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/'))
-run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/user/'))
-fp = Path(f'/home/app_{APP_NAME}/.config/systemd/user/app_{APP_NAME}.service')
-run_app_user(('rm', '-f', '--', str(fp)))
-fp.write_text(SYSTEMD_UNIT)
-fp.chmod(0o640)  # TODO app user could just delete file then write diff one
+unit_fp = Path(
+    f"/home/app_{APP_NAME}/.config/systemd/user/app_{APP_NAME}.service"
+)
+unit_fp.parent.mkdir(mode=770, parents=True, exist_ok=True)
+run_app_user(
+    ('tee', str(unit_fp)),
+    input=SYSTEMD_UNIT,
+)
 
 # Write container spawning script
 INIT_CON_SH_FP.touch()
