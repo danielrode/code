@@ -165,13 +165,13 @@ def to_alpha_num(s):
 
 
 # Run setup code that needs to be run as root
-while true:
+while True:
     try:
-        app_user_id = pwd.getpwnam(f'app_{app_name}').pw_uid
-    except keyerror:
+        app_user_id = pwd.getpwnam(f'app_{APP_NAME}').pw_uid
+    except KeyError:
         sp.run(
             ('sudo', 'bash'),
-            check=true, text=true, input=setup_root_sh_payload,
+            check=True, text=True, input=setup_root_sh_payload,
         )
     else:
         break

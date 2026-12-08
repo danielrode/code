@@ -172,6 +172,7 @@ run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/'))
 run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/'))
 run_app_user(('chmod', '0770', f'/home/app_{APP_NAME}/.config/systemd/user/'))
 fp = Path(f'/home/app_{APP_NAME}/.config/systemd/user/app_{APP_NAME}.service')
+run_app_user(('rm', '-f', '--', str(fp)))
 fp.write_text(SYSTEMD_UNIT)
 fp.chmod(0o640)  # TODO app user could just delete file then write diff one
 
