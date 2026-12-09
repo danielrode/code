@@ -19,6 +19,11 @@
     a = add
     d = diff
     di = diff
+    bl = branch --all
+    lb = branch --all
+    lsb = branch --all
+    lsbr = branch --all
+    nb = switch --create
 [core]
 	pager = delta
 [credential]
