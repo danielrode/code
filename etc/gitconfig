@@ -18,6 +18,7 @@
     cm = commit -m
     a = add
     d = diff
+    di = diff
 [core]
 	pager = delta
 [credential]
