@@ -17,15 +17,9 @@ vim.pack.add({{
     src = 'https://github.com/folke/tokyonight.nvim',
     version = 'stable',
 }})
--- vim.cmd[[colorscheme tokyonight-night]]
--- vim.cmd[[colorscheme tokyonight-storm]]
-vim.cmd[[colorscheme tokyonight-moon]]
+vim.cmd[[colorscheme tokyonight-moon]]  -- other themes: night, storm
 
 -- Git gutter
--- vim.pack.add({{
---     src = 'https://github.com/lewis6991/gitsigns.nvim',
---     version = 'release',
--- }})
 vim.pack.add({'https://github.com/nvim-mini/mini.diff'})
 require('mini.diff').setup {
     view = { style = 'number', },
@@ -33,40 +27,81 @@ require('mini.diff').setup {
 
 -- Better comments
 vim.pack.add({{
-    src = 'https://github.com/folke/ts-comments.nvim',
-    version = 'stable',
+    src = 'https://github.com/numtostr/comment.nvim',
+    version = 'master',
 }})
-require("ts-comments").setup()
+require('Comment').setup()
+-- vim.pack.add({{
+--     src = 'https://github.com/folke/ts-comments.nvim',
+--     version = 'stable',
+-- }})
+-- require("ts-comments").setup()
 
 -- Auto bullet (lists)
 vim.pack.add({{
     src = 'https://github.com/gaoDean/autolist.nvim',
-    version = 'stable',
+    version = 'main',
 }})
 require("autolist").setup()
 
 -- Keybinding cheat sheet
 vim.pack.add({{
-    src = 'https://github.com/folke/which-key.nvim',
+    src = 'https://github.com/nvim-mini/mini.clue',
     version = 'stable',
 }})
-require("which-key").setup()
+local miniclue = require('mini.clue')
+miniclue.setup {
+    triggers = {
+        -- Leader triggers
+        { mode = { 'n', 'x' }, keys = '<Leader>' },
+        -- `[` and `]` keys
+        { mode = 'n', keys = '[' },
+        { mode = 'n', keys = ']' },
+        -- Built-in completion
+        { mode = 'i', keys = '<C-x>' },
+        -- `g` key
+        { mode = { 'n', 'x' }, keys = 'g' },
+        -- Marks
+        { mode = { 'n', 'x' }, keys = "'" },
+        { mode = { 'n', 'x' }, keys = '`' },
+        -- Registers
+        { mode = { 'n', 'x' }, keys = '"' },
+        { mode = { 'i', 'c' }, keys = '<C-r>' },
+        -- Window commands
+        { mode = 'n', keys = '<C-w>' },
+        -- `z` key
+        { mode = { 'n', 'x' }, keys = 'z' },
+    },
+    clues = {
+        -- Enhance this by adding descriptions for <Leader> mapping groups
+        miniclue.gen_clues.square_brackets(),
+        miniclue.gen_clues.builtin_completion(),
+        miniclue.gen_clues.g(),
+        miniclue.gen_clues.marks(),
+        miniclue.gen_clues.registers(),
+        miniclue.gen_clues.windows(),
+        miniclue.gen_clues.z(),
+    },
+    window = {
+        delay = 0,  -- milliseconds
+    }
+}
 
 -- Select via indentation level
 vim.pack.add({{
     src = 'https://github.com/nvim-mini/mini.indentscope',
     version = 'stable',
 }})
-require('mini.indentscope').setup({
+require('mini.indentscope').setup {
     draw = {
         -- Disable visual animation
         animation = require('mini.indentscope').gen_animation.none(),
         -- Disable drawing scope
         predicate = function(scope) return false end,
     }
-})
+}
 
--- Auto insert corresponding character for pairs
+-- Auto pairs
 vim.pack.add({{
     src = 'https://github.com/nvim-mini/mini.pairs',
     version = 'stable',
@@ -80,12 +115,115 @@ vim.pack.add({{
 }})
 require('mini.ai').setup()
 
--- Surround keybindings
+-- Surround selections
 vim.pack.add({{
     src = 'https://github.com/nvim-mini/mini.surround',
     version = 'stable',
 }})
-require('mini.surround').setup()
+require('mini.surround').setup {
+    mappings = {
+        add = 'gsa', -- Add surrounding in Normal and Visual modes
+        delete = 'gsd', -- Delete surrounding
+        find = 'gsf', -- Find surrounding (to the right)
+        find_left = 'gsF', -- Find surrounding (to the left)
+        highlight = 'gsh', -- Highlight surrounding
+        replace = 'gsr', -- Replace surrounding
+    },
+}
+
+-- Spread arguments over lines, or consolidate to one line
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.splitjoin',
+    version = 'stable',
+}})
+require('mini.splitjoin').setup {
+    mappings = { toggle = 'gS', },
+}
+
+-- Fuzzy menus/selectors
+vim.pack.add({
+    {
+        src = 'https://github.com/nvim-mini/mini.pick',
+        version = 'stable',
+    },
+    {
+        src = 'https://github.com/nvim-mini/mini.extra',
+        version = 'stable',
+    },
+
+})
+require('mini.extra').setup()
+require('mini.pick').setup {
+    mappings = {
+        stop = '<Esc>',
+
+        caret_left  = '<Left>',
+        caret_right = '<Right>',
+        move_start = '<Home>',
+
+        -- choose            = '<CR>',
+        choose_in_tabpage = '<CR>',
+        choose_in_split   = '<C-Down>',
+        choose_in_vsplit  = '<C-Right>',
+        choose_marked     = '<C-CR>',
+
+        delete_char       = '<BS>',
+        delete_char_right = '<Del>',
+        delete_left       = '<C-u>',
+        delete_word       = '<C-w>',
+
+        mark     = '<space>',
+        mark_all = '<C-a>',
+        refine_marked = '<M-Space>',
+
+        toggle_preview = '<Tab>',
+    },
+}
+vim.keymap.set(
+    -- TODO use MiniExtra.pickers.git_files when in git repo
+    {'n', 'v'},
+    '<leader>f',
+    '<cmd>Pick explorer cwd="."<CR>',
+    { desc = "Files" }
+)
+vim.keymap.set(
+    {'n', 'v'},
+    '<leader>b',
+    '<cmd>Pick buffers<CR>',
+    { desc = "Buffers" }
+)
+vim.keymap.set(
+    {'n', 'v'},
+    '<leader>h',
+    '<cmd>Pick help<CR>',
+    { desc = "Help topics" }
+)
+
+-- Extend jump (f, F, t, T) to work on multiple lines
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.jump',
+    version = 'stable',
+}})
+require('mini.jump').setup {
+    -- Delay values (in ms)
+    delay = {
+        -- Delay between jump and highlighting all possible jumps
+        highlight = 0,
+        -- Delay between jump and automatic stop if idle (no jump is done)
+        idle_stop = 4500,
+    },
+}
+
+-- Hop/sneak/jump/leap navigation
+vim.pack.add({{
+    src = 'https://github.com/smoka7/hop.nvim',
+    version = 'master',
+}})
+require('hop').setup {
+    keys = 'etovxqpdygfblzhckisuran.;',
+    multi_windows = true,
+}
+vim.keymap.set({'n', 'v'}, 's', '<cmd>HopWord<CR>', { desc = 'Sneak' })
 
 -- Pretty bufferline
 vim.pack.add({
@@ -128,47 +266,6 @@ require('nvim-treesitter').install {
     "yaml",
 }
 
--- Fuzzy menus/selectors
-vim.pack.add({
-    'https://github.com/nvim-lua/plenary.nvim',
-    'https://github.com/nvim-telescope/telescope.nvim',
-    'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
-})
-require('telescope').setup{
-    defaults = {
-        mappings = {
-            i = {
-                -- Open file in new tab
-                ["<CR>"] = require("telescope.actions").select_tab,
-                -- Prevent needing to double-escape to exit menu
-                ["<Esc>"] = require("telescope.actions").close,
-            },
-            n = {
-                -- Open file in new tab
-                ["<CR>"] = require("telescope.actions").select_tab,
-            },
-        },
-    },
-    pickers = {
-        find_files = {
-            mappings = {
-                i = {
-                    -- Open file in new tab
-                    ["<CR>"] = require("telescope.actions").select_tab,
-                },
-            },
-        },
-    },
-}
-vim.keymap.set('n', '<leader>ff', require("telescope.builtin").find_files,
-    { desc = 'Telescope find files' })
-vim.keymap.set('n', '<leader>fg', require("telescope.builtin").live_grep,
-    { desc = 'Telescope live grep' })
-vim.keymap.set('n', '<leader>fb', require("telescope.builtin").buffers,
-    { desc = 'Telescope buffers' })
-vim.keymap.set('n', '<leader>fh', require("telescope.builtin").help_tags,
-    { desc = 'Telescope help tags' })
-
 
 -------------------------------------------------------------------------------
 -- Post Plugin Options
@@ -206,15 +303,8 @@ vim.opt.relativenumber = false
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
--- True color (not needed for foot? todo)
+-- True color (not needed for foot? TODO)
 -- vim.opt.termguicolors = true
-
--- Cursor shapes per mode
--- vim.opt.guicursor = {
---     "n-v-c:block",
---     "i-ci-ve:ver25",
---     "r-cr:hor20"
--- }
 
 -- Tame Python auto indentation behavior
 -- https://neovim.io/doc/user/indent/#_python
