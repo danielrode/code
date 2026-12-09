@@ -5,7 +5,7 @@
 #   ~/.nunyuh
 #   screen
 # created: 15 jul 2025
-# updated: 27 oct 2026
+# updated: 08 dec 2026
 
 
 """Macro for spawning RDP (remote desktop) sessions."""
@@ -34,6 +34,7 @@ FREERDP_ARGS = [
     '-toggle-fullscreen',
     '-wallpaper',
     '-themes',
+    '-sdl-connection-dialog',
 ]
 NY = tomllib.loads(Path(HOME / '.nunyuh').read_text())['rdp']
 

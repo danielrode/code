@@ -945,6 +945,9 @@ exec dbus-update-activation-environment XDG_CURRENT_DESKTOP=sway
     for_window [app_id="soffice" title="^Text Import - .*"] floating enable
     for_window [title="^LibreOffice$" window_type="splash"] kill
 
+    # FreeRDP SDL
+    for_window [class="com.freerdp.client.sdl3"] floating disable
+
 
 # Window shortcut overrides
 
