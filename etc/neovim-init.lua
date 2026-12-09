@@ -425,3 +425,10 @@ vim.keymap.set(
 vim.keymap.set({'v'}, 'R', '"_c<C-r>+<esc>`[v`]h',
     { desc = 'Replace selection with clipboard contents' })
 
+-- Delete empty lines within selection
+vim.keymap.set(
+    'v', 'gC',
+    [[:g/^$/d<CR>]],
+    { desc = "Condense (rm empty lines)" }
+)
+
