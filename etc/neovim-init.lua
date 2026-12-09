@@ -7,286 +7,56 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+
 -------------------------------------------------------------------------------
 -- Plugins
 ----
 
--- Bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-    local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-    local out = vim.fn.system({
-        "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo,
-        lazypath,
-    })
-    if vim.v.shell_error ~= 0 then
-        vim.api.nvim_echo({
-            { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-            { out, "WarningMsg" },
-            { "\nPress any key to exit..." },
-        }, true, {})
-        vim.fn.getchar()
-        os.exit(1)
-    end
-end
-vim.opt.rtp:prepend(lazypath)
+-- Theme
+vim.pack.add({{
+    src = 'https://github.com/folke/tokyonight.nvim',
+    version = 'stable',
+}})
+-- vim.cmd[[colorscheme tokyonight-night]]
+-- vim.cmd[[colorscheme tokyonight-storm]]
+vim.cmd[[colorscheme tokyonight-moon]]
 
--- Setup lazy.nvim
-require("lazy").setup({
-    spec = {
-        -- PLUGINS
-        {
-            -- Tokyo Night theme
-            -- https://github.com/folke/tokyonight.nvim
-            "folke/tokyonight.nvim",
-            lazy = false,
-            priority = 1000,
-            opts = { style = "storm" },
-            config = function()
-                vim.cmd([[colorscheme tokyonight]])
-            end,
-        },
-        {
-            'nvim-mini/mini.pairs', version = false
-        },
-        {
-            'nvim-mini/mini.ai', version = false
-        },
-        {
-            -- Allows selcting based-on indentation level
-            'nvim-mini/mini.indentscope',
-            version = false,
-        },
-        {
-            'nvim-treesitter/nvim-treesitter',
-            lazy = false,
-            build = ':TSUpdate',
-        },
-        {
-            "nvim-treesitter/nvim-treesitter-textobjects",
-            branch = "main",
-            lazy = false,
-            init = function()
-                -- Disable entire built-in ftplugin mappings to avoid conflicts.
-                -- See
-                -- https://github.com/neovim/neovim/tree/master/runtime/ftplugin
-                -- for built-in ftplugins.
-                vim.g.no_plugin_maps = true
+-- Git gutter
+-- vim.pack.add({{
+--     src = 'https://github.com/lewis6991/gitsigns.nvim',
+--     version = 'release',
+-- }})
+vim.pack.add({'https://github.com/nvim-mini/mini.diff'})
+require('mini.diff').setup {
+    view = { style = 'number', },
+}
 
-                -- Or, disable per filetype (add as you like)
-                -- vim.g.no_python_maps = true
-                -- vim.g.no_ruby_maps = true
-            end,
-            -- config = function()
-            --     require("nvim-treesitter.configs").setup({
-            --         textobjects = {
-            --             select = {
-            --                 enable = true,
-            --                 lookahead = true,
-            --                 keymaps = {
-            --                     ["af"] = "@function.outer",
-            --                     ["if"] = "@function.inner",
-            --                 },
-            --             },
-            --         },
-            --     })
-            -- end,
-            opts = {
-                move = {
-                    enable = true,
-                    set_jumps = true,
-                },
-                keys = {
-                    goto_next_start = { ["]f"] = "@function.outer", ["]c"] = "@class.outer", ["]a"] = "@parameter.inner" },
-                    goto_next_end = { ["]F"] = "@function.outer", ["]C"] = "@class.outer", ["]A"] = "@parameter.inner" },
-                    goto_previous_start = { ["[f"] = "@function.outer", ["[c"] = "@class.outer", ["[a"] = "@parameter.inner" },
-                    goto_previous_end = { ["[F"] = "@function.outer", ["[C"] = "@class.outer", ["[A"] = "@parameter.inner" },
-                },
-            }
-        },
-        {
-            'nvim-lualine/lualine.nvim',
-            dependencies = { 'nvim-tree/nvim-web-devicons' },
-        },
-        {
-            'lewis6991/gitsigns.nvim',
-        },
-        {
-            "folke/ts-comments.nvim",
-            opts = {},
-            event = "VeryLazy",
-            enabled = vim.fn.has("nvim-0.10.0") == 1,
-        },
-        -- {
-        --     "folke/flash.nvim",
-        --     event = "VeryLazy",
-        --     vscode = true,
-        --     ---@type Flash.Config
-        --     opts = {},
-        --     -- stylua: ignore
-        --     keys = {
-        --         {
-        --             "s", mode = { "n", "x", "o" },
-        --             function() require("flash").jump() end,
-        --             desc = "Flash"
-        --         },
-        --         {
-        --             "S", mode = { "n", "o", "x" },
-        --             function() require("flash").treesitter() end,
-        --             desc = "Flash Treesitter"
-        --         },
-        --         {
-        --             "r", mode = "o",
-        --             function() require("flash").remote() end,
-        --             desc = "Remote Flash"
-        --         },
-        --         {
-        --             "R", mode = { "o", "x" },
-        --             function() require("flash").treesitter_search() end,
-        --             desc = "Treesitter Search"
-        --         },
-        --         {
-        --             "<c-s>", mode = { "c" },
-        --             function() require("flash").toggle() end,
-        --             desc = "Toggle Flash Search"
-        --         },
-        --         -- Simulate nvim-treesitter incremental selection
-        --         { "<c-space>", mode = { "n", "o", "x" },
-        --         function()
-        --             require("flash").treesitter({
-        --                 actions = {
-        --                     ["<c-space>"] = "next",
-        --                     ["<BS>"] = "prev"
-        --                 }
-        --             })
-        --         end, desc = "Treesitter Incremental Selection" },
-        --     },
-        -- },
-        {
-            'nvim-telescope/telescope.nvim', version = '*',
-            dependencies = {
-                'nvim-lua/plenary.nvim',
-                -- optional but recommended
-                {
-                    'nvim-telescope/telescope-fzf-native.nvim',
-                    build = 'make'
-                },
-            }
-        },
-        {
-            "gaoDean/autolist.nvim",
-            ft = {
-                "markdown",
-                "text",
-                "tex",
-                "plaintex",
-                "norg",
-            },
-            config = function()
-                require("autolist").setup()
+-- Better comments
+vim.pack.add({{
+    src = 'https://github.com/folke/ts-comments.nvim',
+    version = 'stable',
+}})
+require("ts-comments").setup()
 
-                vim.keymap.set("i", "<tab>", "<cmd>AutolistTab<cr>")
-                vim.keymap.set("i", "<S-tab>", "<esc><<<cmd>AutolistRecalculate<cr>i ")
-                vim.keymap.set("i", "<CR>", "<CR><cmd>AutolistNewBullet<cr>")
-                vim.keymap.set("n", "o", "o<cmd>AutolistNewBullet<cr>")
-                vim.keymap.set("n", "O", "O<cmd>AutolistNewBulletBefore<cr>")
-                vim.keymap.set("n", "<CR>",
-                    "<cmd>AutolistToggleCheckbox<cr><CR>")
-                vim.keymap.set("n", "<C-r>", "<cmd>AutolistRecalculate<cr>")
+-- Auto bullet (lists)
+vim.pack.add({{
+    src = 'https://github.com/gaoDean/autolist.nvim',
+    version = 'stable',
+}})
+require("autolist").setup()
 
-                -- functions to recalculate list on edit
-                vim.keymap.set("n", ">>", ">><cmd>AutolistRecalculate<cr>")
-                vim.keymap.set("n", "<<", "<<<cmd>AutolistRecalculate<cr>")
-                vim.keymap.set("n", "dd", "dd<cmd>AutolistRecalculate<cr>")
-                vim.keymap.set("v", "d", "d<cmd>AutolistRecalculate<cr>")
-            end,
-        },
-        {
-            -- Keybindings reference popup
-            "folke/which-key.nvim",
-            event = "VeryLazy",
-            opts_extend = { "spec" },
-            opts = {
-                preset = "helix",
-                defaults = {},
-                spec = {
-                    {
-                        mode = { "n", "x" },
-                        { "<leader><tab>", group = "tabs" },
-                        { "<leader>c", group = "code" },
-                        { "<leader>d", group = "debug" },
-                        { "<leader>dp", group = "profiler" },
-                        { "<leader>f", group = "file/find" },
-                        { "<leader>g", group = "git" },
-                        { "<leader>gh", group = "hunks" },
-                        { "<leader>q", group = "quit/session" },
-                        { "<leader>s", group = "search" },
-                        { "<leader>u", group = "ui" },
-                        { "<leader>x", group = "diagnostics/quickfix" },
-                        { "[", group = "prev" },
-                        { "]", group = "next" },
-                        { "g", group = "goto" },
-                        { "gs", group = "surround" },
-                        { "z", group = "fold" },
-                        {
-                            "<leader>b",
-                            group = "buffer",
-                            expand = function()
-                                return require(
-                                    "which-key.extras").expand.buf()
-                            end,
-                        },
-                        {
-                            "<leader>w",
-                            group = "windows",
-                            proxy = "<c-w>",
-                            expand = function()
-                                return require(
-                                    "which-key.extras").expand.win()
-                            end,
-                        },
-                        { "gx", desc = "Open with system app" },
-                    },
-                },
-            },
-            keys = {
-                {
-                    "<leader>?",
-                    function()
-                        require("which-key").show({
-                            global = false
-                        })
-                    end,
-                    desc = "Buffer Keymaps (which-key)",
-                },
-                {
-                    "<c-w><space>",
-                    function()
-                        require("which-key").show({
-                            keys = "<c-w>", loop = true
-                        })
-                    end,
-                    desc = "Window Hydra Mode (which-key)",
-                },
-            },
-            config = function(_, opts)
-                local wk = require("which-key")
-                wk.setup(opts)
-            end,
-        }
-    },
-    -- Colorscheme that will be used when installing plugins
-    install = { colorscheme = { "habamax" } },
-    checker = { enabled = false },  -- Check for plugin updates
-})
+-- Keybinding cheat sheet
+vim.pack.add({{
+    src = 'https://github.com/folke/which-key.nvim',
+    version = 'stable',
+}})
+require("which-key").setup()
 
--- Load https://github.com/nvim-mini/mini.pairs
-require('mini.pairs').setup()
-
--- Load https://github.com/nvim-mini/mini.ai
-require('mini.ai').setup()
-
--- Load https://github.com/nvim-mini/mini.indentscope
+-- Select via indentation level
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.indentscope',
+    version = 'stable',
+}})
 require('mini.indentscope').setup({
     draw = {
         -- Disable visual animation
@@ -296,14 +66,42 @@ require('mini.indentscope').setup({
     }
 })
 
--- -- Load https://github.com/akinsho/bufferline.nvim
--- vim.opt.termguicolors = true
--- require("bufferline").setup{}
+-- Auto insert corresponding character for pairs
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.pairs',
+    version = 'stable',
+}})
+require('mini.pairs').setup()
 
--- Load https://github.com/nvim-lualine/lualine.nvim
+-- Better text objects
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.ai',
+    version = 'stable',
+}})
+require('mini.ai').setup()
+
+-- Surround keybindings
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.surround',
+    version = 'stable',
+}})
+require('mini.surround').setup()
+
+-- Pretty bufferline
+vim.pack.add({
+    'https://github.com/nvim-tree/nvim-web-devicons',
+    'https://github.com/nvim-lualine/lualine.nvim'
+})
 require('lualine').setup()
 
--- Load https://github.com/nvim-treesitter/nvim-treesitter
+-- Treesitter
+vim.pack.add({
+    'https://github.com/nvim-treesitter/nvim-treesitter',
+    'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
+})
+require("nvim-treesitter").setup({
+    install_dir = vim.fn.stdpath("data") .. "/site",
+})
 require('nvim-treesitter').install {
     "bash",
     "c",
@@ -330,8 +128,12 @@ require('nvim-treesitter').install {
     "yaml",
 }
 
--- Load https://github.com/nvim-telescope/telescope.nvim
-local teles_bltin = require("telescope.builtin")
+-- Fuzzy menus/selectors
+vim.pack.add({
+    'https://github.com/nvim-lua/plenary.nvim',
+    'https://github.com/nvim-telescope/telescope.nvim',
+    'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
+})
 require('telescope').setup{
     defaults = {
         mappings = {
@@ -358,14 +160,15 @@ require('telescope').setup{
         },
     },
 }
-vim.keymap.set('n', '<leader>ff', teles_bltin.find_files,
+vim.keymap.set('n', '<leader>ff', require("telescope.builtin").find_files,
     { desc = 'Telescope find files' })
-vim.keymap.set('n', '<leader>fg', teles_bltin.live_grep,
+vim.keymap.set('n', '<leader>fg', require("telescope.builtin").live_grep,
     { desc = 'Telescope live grep' })
-vim.keymap.set('n', '<leader>fb', teles_bltin.buffers,
+vim.keymap.set('n', '<leader>fb', require("telescope.builtin").buffers,
     { desc = 'Telescope buffers' })
-vim.keymap.set('n', '<leader>fh', teles_bltin.help_tags,
+vim.keymap.set('n', '<leader>fh', require("telescope.builtin").help_tags,
     { desc = 'Telescope help tags' })
+
 
 -------------------------------------------------------------------------------
 -- Post Plugin Options
@@ -431,6 +234,7 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
         vim.fn.setpos(".", save_cursor)
     end,
 })
+
 
 -------------------------------------------------------------------------------
 -- Keybindings
