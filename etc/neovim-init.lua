@@ -214,6 +214,18 @@ require('mini.jump').setup {
     },
 }
 
+-- Text alignment
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.align',
+    version = 'stable',
+}})
+require('mini.align').setup {
+    mappings = {
+        start = 'ga',
+        start_with_preview = 'gA',
+    }
+}
+
 -- Hop/sneak/jump/leap navigation
 vim.pack.add({{
     src = 'https://github.com/smoka7/hop.nvim',
