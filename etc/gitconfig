@@ -9,8 +9,10 @@
 	b = branch
     bl = branch --all
     lsb = branch --all
+    ck = checkout
     cp = cherry-pick
-    c = commit -m
+    c = commit
+    cm = commit -m
     d = diff
     di = diff
 	wd = diff --word-diff=color --word-diff-regex='\\w+|.'
