@@ -42,7 +42,61 @@ vim.pack.add({{
     src = 'https://github.com/gaoDean/autolist.nvim',
     version = 'main',
 }})
-require("autolist").setup()
+local al = require('autolist')
+local list_patterns = {
+    neorg_1 = "%-",
+    neorg_2 = "%-%-",
+    neorg_3 = "%-%-%-",
+    neorg_4 = "%-%-%-%-",
+    neorg_5 = "%-%-%-%-%-",
+    unordered = "[-+*]", -- - + *
+    digit = "%d+[.)]", -- 1. 2. 3.
+    ascii = "%a[.)]", -- a) b) c)
+    roman = "%u*[.)]", -- I. II. III.
+    latex_item = "\\item",
+}
+al.setup {
+    lists = {
+        markdown = {
+            list_patterns.unordered,
+            list_patterns.digit,
+            list_patterns.ascii,
+            list_patterns.roman,
+        },
+        text = {
+            list_patterns.unordered,
+            list_patterns.digit,
+            list_patterns.ascii,
+            list_patterns.roman,
+        },
+        norg = {
+            list_patterns.neorg_1,
+            list_patterns.neorg_2,
+            list_patterns.neorg_3,
+            list_patterns.neorg_4,
+            list_patterns.neorg_5,
+        },
+        tex = { list_patterns.latex_item },
+        plaintex = { list_patterns.latex_item },
+        [""] = {  -- Enable for unsaved plain buffers
+            list_patterns.unordered,
+            list_patterns.digit,
+            list_patterns.ascii,
+            list_patterns.roman,
+        },
+    },
+}
+vim.keymap.set("i", "<tab>", "<cmd>AutolistTab<cr>")
+vim.keymap.set("i", "<s-tab>", "<cmd>AutolistShiftTab<cr>")
+vim.keymap.set("i", "<CR>", "<CR><cmd>AutolistNewBullet<cr>")
+vim.keymap.set("n", "o", "o<cmd>AutolistNewBullet<cr>")
+vim.keymap.set("n", "O", "O<cmd>AutolistNewBulletBefore<cr>")
+vim.keymap.set("n", "<CR>", "<cmd>AutolistToggleCheckbox<cr><CR>")
+vim.keymap.set("n", "<leader>cp", al.cycle_prev_dr, { expr = true })
+vim.keymap.set("n", ">>", ">><cmd>AutolistRecalculate<cr>")
+vim.keymap.set("n", "<<", "<<<cmd>AutolistRecalculate<cr>")
+vim.keymap.set("n", "dd", "dd<cmd>AutolistRecalculate<cr>")
+vim.keymap.set("v", "d", "d<cmd>AutolistRecalculate<cr>")
 
 -- Keybinding cheat sheet
 vim.pack.add({{
@@ -73,7 +127,7 @@ miniclue.setup {
         { mode = { 'n', 'x' }, keys = 'z' },
     },
     clues = {
-        -- Enhance this by adding descriptions for <Leader> mapping groups
+        -- todo Enhance this by adding descriptions for <Leader> mapping groups
         miniclue.gen_clues.square_brackets(),
         miniclue.gen_clues.builtin_completion(),
         miniclue.gen_clues.g(),
@@ -444,3 +498,9 @@ vim.keymap.set(
     { desc = "Condense (rm empty lines)" }
 )
 
+-- Visual select content that was just pasted
+vim.keymap.set(
+    {'n', 'v'}, '<leader>v',
+    '`[v`]',
+    { desc = "Select pasted" }
+)
