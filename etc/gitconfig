@@ -5,24 +5,24 @@
 [commit]
 	gpgSign = true
 [alias]
-	l = log --graph --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)'
-	lt = !git --no-pager log --max-count 10 --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)'  # Same as 'l' alias, but only shows most recent entries (like tail)
-	llt = log -8  # Long (detailed) log tail (show 8 most recent commits)
-	lgs = log --graph --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)' --simplify-by-decoration
-	wd = diff --word-diff=color --word-diff-regex='\\w+|.'
-	wdiff = wd
-	s = status
-	br = branch
-    sw = switch
-    ch = cherry-pick
-    cm = commit -m
     a = add
+	b = branch
+    bl = branch --all
+    lsb = branch --all
+    cp = cherry-pick
+    c = commit -m
     d = diff
     di = diff
-    bl = branch --all
-    lb = branch --all
-    lsb = branch --all
-    lsbr = branch --all
+	wd = diff --word-diff=color --word-diff-regex='\\w+|.'
+    wdi = wd
+	wdiff = wd
+	l = log --graph --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)'
+    # lgs = log --graph --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)' --simplify-by-decoration
+    ll = log
+	llt = log -8  # Long (detailed) log tail (show 8 most recent commits)
+	lt = !git --no-pager log --max-count 10 --abbrev-commit --pretty=format:'%C(blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an [%GK %G?]%C(reset)%C(bold yellow)%d%C(reset)'  # Same as 'l' alias, but only shows most recent entries (like tail)
+	s = status
+    sw = switch
     nb = switch --create
 [core]
 	pager = delta
