@@ -216,6 +216,7 @@ require('mini.pick').setup {
         move_start = '<Home>',
 
         -- choose            = '<CR>',
+        choose            = '',
         choose_in_tabpage = '<CR>',
         choose_in_split   = '<C-Down>',
         choose_in_vsplit  = '<C-Right>',
@@ -286,7 +287,8 @@ vim.pack.add({{
     version = 'master',
 }})
 require('hop').setup {
-    keys = 'etovxqpdygfblzhckisuran.;',
+    -- keys = 'etovxqpdygfblzhckisuran.;',
+    keys = 'etovxqpdygfblzhckisuran',
     multi_windows = true,
 }
 vim.keymap.set({'n', 'v'}, 's', '<cmd>HopWord<CR>', { desc = 'Sneak' })
