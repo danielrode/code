@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # author: daniel rode
 # tags: file management, backup, history
-# dependencies:
-#   git
-#   lf
-#   tmux
+# dependencies: git, lf, tmux
 # created: 25 mar 2025
-# updated: 08 jun 2026
+# updated: 14 dec 2026
 
 
-# File history git. Given some file path, assuming the file is part of a
-# git repository, create a read-only cache of all committed revisions of
-# said file as a temporary filesystem directory and open that directory in
-# a file manager (lf).
+"""File history git.
+
+Given some file path, assuming the file is part of a
+git repository, create a read-only cache of all committed revisions of
+said file as a temporary filesystem directory and open that directory in
+a file manager (lf).
+"""
 
 
 import sys
@@ -81,6 +81,10 @@ try:
     fp0 = Path(sys.argv[1])
 except IndexError:
     print2(HELP_TEXT)
+    sys.exit(1)
+
+if fp0.is_dir():
+    print2("error: Path must be file (not dir)")
     sys.exit(1)
 
 # Process stdout lines as they are generated
