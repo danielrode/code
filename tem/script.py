@@ -296,7 +296,11 @@ def main() -> None:
             ))
             print('-' * 80)
 
-
+    # Call system command and ignore ctrl+c (let subprocess handle it)
+    p = sp.Popen(['sleep', '999'])
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ignore Ctrl+C
+    p.wait()
+    sys.exit(p.returncode)
 
     # Style: Chain method calls
     result = (

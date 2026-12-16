@@ -506,23 +506,14 @@ vim.keymap.set(
     'n', '<leader>X', '<cmd>bdelete!<CR>',
     { desc = "Force close buffer" })
 
--- Delete selection without yanking
-vim.keymap.set({'n', 'v'}, '<Del>', '"_x',
-    { desc = "Delete without yank" })
-
--- Allow Delete key to delete empty line under cursor in normal mode
-vim.keymap.set('n', { 'x', '<Del>' }, function()
-    if vim.api.nvim_get_current_line():match("^%s*$") then
-      return '"_dd'  -- Don't copy (use black hole registry)
-    else
-      return 'x'
-    end
-end, { expr = true, silent = true, desc = "Delete current empty line" })
+-- Delete selection without yanking and allow Delete key to delete empty line
+-- under cursor in normal mode
+vim.keymap.set('v', '<del>', '"_x')
+vim.keymap.set('n', '<del>', 'v"_x', { silent = true })
 
 -- Delete line(s)
-vim.keymap.set({ 'n', 'x' }, '<S-Del>', 'Vx', { desc = 'Delete line' })
+vim.keymap.set({ 'n', 'v', 'x' }, '<S-Del>', 'V"_x', { desc = 'Delete line' })
 vim.keymap.set('i', '<S-Del>', '<C-o>"_dd', { desc = 'Delete line' })
-vim.keymap.set('v', '<S-Del>', 'Vx', { desc = 'Delete line' })
 
 -- Copy current file path to Wayland clipboard
 vim.keymap.set('n', '<leader>Ay', function()
@@ -560,3 +551,9 @@ vim.keymap.set(
     { desc = "Select pasted" }
 )
 
+
+
+
+
+-- todo
+-- - alt up/down moves line up/down

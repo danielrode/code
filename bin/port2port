@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# author: daniel rode
+# dependencies:
+#   python 3.10+
+# created: 16 dec 2026
+# updated: -
+
+
+"""Forward port to/from a remote host you have SSH access to."""
+
+
+import sys
+import signal
+import subprocess as sp
+from pathlib import Path
+from datetime import datetime
+
+
+EXE_NAME = Path(__file__).name  # This script's filename
+HELP = f"""Usage:
+    {EXE_NAME} USER@REMOTE:PORT LOCAL_PORT
+
+    {EXE_NAME} LOCAL_PORT USER@REMOTE:PORT
+""".strip()
+
+
+def print2(*args, **kwargs) -> None:
+    """Print message to stderr."""
+
+    print(*args, **kwargs, file=sys.stderr)
+
+def timestamp() -> str:
+    """Return current time as formatted string."""
+
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def main() -> None:
+    # Parse command line arguments
+    args = sys.argv[1:]
+    try:
+        src, dst = args
+    except ValueError:
+        print2(HELP)
+        sys.exit(1)
+
+    try:
+        remote, src_port = src.split(':')
+    except ValueError:
+        ssh_forward_direction = '-R'
+        src_port = src
+        try:
+            remote, dst_port = dst.split(':')
+        except ValueError:
+            print2(HELP)
+            sys.exit(1)
+    else:
+        ssh_forward_direction = '-L'
+        dst_port = dst
+
+    try:
+        src_port = int(src_port)
+        dst_port = int(dst_port)
+    except TypeError:
+        print2(HELP)
+        sys.exit(1)
+
+    # Forward port via SSH
+    cmd = (
+        'ssh',
+        '-v',  # verbose
+        '-N',
+        ssh_forward_direction,
+        f'127.0.0.1:{dst_port}:127.0.0.1:{src_port}',
+        remote
+    )
+    print("Running:", cmd)
+    print("Connecting:", timestamp())
+    p = sp.Popen(cmd)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ignore Ctrl+C
+    p.wait()
+    sys.exit(p.returncode)
+
+if __name__ == '__main__':
+    main()
+    sys.exit(0)
