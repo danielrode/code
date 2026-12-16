@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # author: daniel rode
 # created: 11 jan 2026
-# updated: 10 aug 2026
+# updated: 15 dec 2026
 
 
 """Install links to home config dotfiles."""
@@ -52,8 +52,8 @@ LINK_MAP = {
             '.lintr',
         'mpv-input.conf':
             '.config/mpv/input.conf',
-        'neovim-init.lua':
-            '.config/nvim/init.lua',
+        'nvim':
+            '.config/nvim',
         'ov.yaml':
             '.config/ov/config.yaml',
         'profile':
