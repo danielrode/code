@@ -6,8 +6,7 @@
 # updated: -
 
 
-"""
-Brief description of what script does.
+"""Brief description of what script does.
 
 More in-depth description of what the script does.
 """
@@ -27,7 +26,6 @@ from collections.abc import Iterable
 import dbus
 
 
-# Constants
 PWD = Path.cwd()
 HOME = Path.home()
 HOSTNAME = socket.gethostname()
@@ -43,7 +41,7 @@ DST = Path(
     "file",
 )
 
-# Variables: XDG Base Directory (user data paths)
+# XDG Base Directory (user data paths) variables
 if 'XDG_CONFIG_HOME' in os.environ:
     XDG_CONFIG_HOME = Path(os.environ['XDG_CONFIG_HOME'])
 else:
@@ -66,36 +64,30 @@ DATA_HOME = XDG_DATA_HOME / 'daniel_rode_code' / PROGRAM_NAME
 DATA_HOME.mkdir(parents=True, exist_ok=True)
 
 
-# Functions
 def cd0() -> None:
     """Set working directory to the same location as the running script."""
 
     os.chdir(Path(__file__).resolve().parent)
-
 
 def print2(*args, **kwargs) -> None:
     """Print message to stderr."""
 
     print(*args, **kwargs, file=sys.stderr)
 
-
 def printu2(*args, **kwargs):
     """Print message to stderr immediately."""
 
     print(*args, **kwargs, file=sys.stderr, flush=True)
-
 
 def printu(*args, **kwargs) -> None:
     """Print message immediately."""
 
     print(*args, **kwargs, flush=True)
 
-
 def timestamp() -> str:
     """Return current time as formatted string."""
 
     return datetime.now().strftime("%Y-%m-%d %H:%M")
-
 
 def run_iter(cmd: list[str]) -> Iterable:
     """Run system executable; yield its output in real time line-by-line."""
@@ -119,7 +111,6 @@ def run_iter(cmd: list[str]) -> Iterable:
         print2(process.stderr.read(), end='')
         raise sp.CalledProcessError(return_code, cmd)
 
-
 def notify_send(title, body='', app_name='', icon='', timeout_ms=0) -> int:
     """Send desktop notification via D-Bus."""
 
@@ -141,14 +132,12 @@ def notify_send(title, body='', app_name='', icon='', timeout_ms=0) -> int:
 
     return notification_id
 
-
 def sha1(text: str) -> str:
     """Return SHA1 hash of string."""
 
     return hashlib.sha1(bytes(text, 'utf8')).hexdigest()
 
 
-# Main
 def main() -> None:
     # Parse command line arguments
     args = iter(sys.argv[1:])
@@ -324,7 +313,6 @@ def main() -> None:
         mock.patch('cccccccccccccccccccccccccccccccccccccccccc') as c,
     ):
         # do stuff
-
 
 if __name__ == '__main__':
     main()

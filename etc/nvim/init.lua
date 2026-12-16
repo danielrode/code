@@ -163,7 +163,15 @@ require('mini.indentscope').setup {
         animation = require('mini.indentscope').gen_animation.none(),
         -- Disable drawing scope
         predicate = function(scope) return false end,
-    }
+    },
+    mappings = {
+        -- Textobjects
+        object_scope = 'ii',
+        object_scope_with_border = 'ai',
+        -- Motions (jump to respective border line; if not present - body line)
+        goto_top = '[i',
+        goto_bottom = ']i',
+    },
 }
 
 -- Auto pairs
@@ -344,6 +352,37 @@ require('nvim-treesitter').install {
     "xml",
     "yaml",
 }
+local tsto = require("nvim-treesitter-textobjects")
+tsto.setup {
+  select = {
+    -- Automatically jump forward to textobj, similar to targets.vim
+    lookahead = true,
+
+    selection_modes = {
+      ['@parameter.outer'] = 'v', -- charwise
+      ['@function.outer'] = 'V', -- linewise
+      ['@class.outer'] = '<c-v>', -- blockwise
+    },
+    include_surrounding_whitespace = false,
+  },
+}
+-- You can use the capture groups defined in `textobjects.scm`
+vim.keymap.set({ "x", "o" }, "am", function()
+  tsto.select_textobject("@function.outer", "textobjects")
+end)
+vim.keymap.set({ "x", "o" }, "im", function()
+  tsto.select_textobject("@function.inner", "textobjects")
+end)
+vim.keymap.set({ "x", "o" }, "ac", function()
+  tsto.select_textobject("@class.outer", "textobjects")
+end)
+vim.keymap.set({ "x", "o" }, "ic", function()
+  tsto.select_textobject("@class.inner", "textobjects")
+end)
+-- You can also use captures from other query groups like `locals.scm`
+-- vim.keymap.set({ "x", "o" }, "as", function()
+--   tsto.select_textobject("@local.scope", "locals")
+-- end)
 
 
 -------------------------------------------------------------------------------
@@ -403,6 +442,9 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
         vim.fn.setpos(".", save_cursor)
     end,
 })
+
+-- Prevent R indentation from being dumb (paren aligned)
+vim.g.r_indent_align_args = 0
 
 
 -------------------------------------------------------------------------------
@@ -517,3 +559,4 @@ vim.keymap.set(
     '`[v`]',
     { desc = "Select pasted" }
 )
+
