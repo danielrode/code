@@ -86,17 +86,28 @@ al.setup {
         },
     },
 }
-vim.keymap.set("i", "<tab>", "<cmd>AutolistTab<cr>")
-vim.keymap.set("i", "<s-tab>", "<cmd>AutolistShiftTab<cr>")
-vim.keymap.set("i", "<CR>", "<CR><cmd>AutolistNewBullet<cr>")
-vim.keymap.set("n", "o", "o<cmd>AutolistNewBullet<cr>")
-vim.keymap.set("n", "O", "O<cmd>AutolistNewBulletBefore<cr>")
-vim.keymap.set("n", "<CR>", "<cmd>AutolistToggleCheckbox<cr><CR>")
-vim.keymap.set("n", "<leader>cp", al.cycle_prev_dr, { expr = true })
-vim.keymap.set("n", ">>", ">><cmd>AutolistRecalculate<cr>")
-vim.keymap.set("n", "<<", "<<<cmd>AutolistRecalculate<cr>")
-vim.keymap.set("n", "dd", "dd<cmd>AutolistRecalculate<cr>")
-vim.keymap.set("v", "d", "d<cmd>AutolistRecalculate<cr>")
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = {
+        "markdown",
+        "text",
+        "norg",
+        "tex",
+        "plaintex",
+    },
+    callback = function(event)
+        vim.keymap.set("i", "<tab>", "<cmd>AutolistTab<cr>")
+        vim.keymap.set("i", "<s-tab>", "<cmd>AutolistShiftTab<cr>")
+        vim.keymap.set("i", "<CR>", "<CR><cmd>AutolistNewBullet<cr>")
+        vim.keymap.set("n", "o", "o<cmd>AutolistNewBullet<cr>")
+        vim.keymap.set("n", "O", "O<cmd>AutolistNewBulletBefore<cr>")
+        vim.keymap.set("n", "<CR>", "<cmd>AutolistToggleCheckbox<cr><CR>")
+        vim.keymap.set("n", "<leader>cp", al.cycle_prev_dr, { expr = true })
+        vim.keymap.set("n", ">>", ">><cmd>AutolistRecalculate<cr>")
+        vim.keymap.set("n", "<<", "<<<cmd>AutolistRecalculate<cr>")
+        vim.keymap.set("n", "dd", "dd<cmd>AutolistRecalculate<cr>")
+        vim.keymap.set("v", "d", "d<cmd>AutolistRecalculate<cr>")
+    end,
+})
 
 -- Keybinding cheat sheet
 vim.pack.add({{
