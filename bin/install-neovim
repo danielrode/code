@@ -2,7 +2,7 @@
 # author: daniel rode
 # dependencies: bash 4.3+
 # created: 03 sep 2026
-# updated: 22 oct 2026
+# updated: 15 dec 2026
 
 
 # Install Neovim from source.
@@ -12,6 +12,10 @@
 
 set -e
 set -x
+
+
+# BRANCH=master
+BRANCH=v0.13.0
 
 
 tmpdir="$(mktemp -d)"
@@ -41,9 +45,11 @@ else
     exit 1
 fi
 
-# git clone --filter=tree:0 \
-git clone --depth=1 \
-    https://github.com/neovim/neovim
+git clone \
+    --depth=1 \
+    --branch "$BRANCH" \
+    https://github.com/neovim/neovim \
+;
 cd neovim
 
 make CMAKE_BUILD_TYPE=RelWithDebInfo

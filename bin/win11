@@ -1,50 +1,155 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python3
 # author: daniel rode
 # created: 23 dec 2025
-# updated: 14 dec 2026
+# updated: 15 dec 2026
 
 
-# Windows 11 running in Docker
-#
-#
+"""Windows 11 running in Docker"""
+
+
 # Run from client computer:
 # ssh -NL 3389:localhost:3389 USER@DOCKER_HOST
-# wlfreerdp /clipboard /w:1920 /h:1000 /u:Docker /p:admin /v:127.0.0.1:3389
+# xfreerdp /clipboard /w:1280 /h:720 /u:Docker /p:admin /v:localhost:3389
 
 
-args=(
-	--replace --name win11
-	--interactive --tty
-	--publish 127.0.0.1:3389:3389  # RDP
-	# --publish 8006:8006  # Web GUI
-	--device=/dev/kvm
-	--device=/dev/net/tun
-	--cap-add NET_ADMIN
-	--volume win11:/storage
-	--volume ~/union/win11:/shared
-	--env REGION=en-US
-	--env VERSION=core11
-    --env DISK_SIZE=32G
-	--stop-timeout 120
-	ghcr.io/dockur/windows:latest
-)
+import os
+import sys
+import subprocess as sp
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+MUTABLE = False
+# MUTABLE = True
+HOME = Path.home()
+
+
+def run_windows(con_args):
+    cmd = (
+        'podman', 'run',
+        *con_args,
+        'ghcr.io/dockur/windows:latest',
+    )
+    print(cmd)
+    p = sp.run(cmd, check=False)
+    print("Container exit code:", p.returncode)
+
+
+# Initial container configuration
+con_args = [
+    '--rm',
+	'--interactive', '--tty',
+	'--publish', '127.0.0.1:3389:3389',  # RDP
+	'--publish', '127.0.0.1:8006:8006',  # Web GUI
+	'--device', '/dev/kvm',
+	'--device', '/dev/net/tun',
+	'--cap-add', 'NET_ADMIN',
+	'--volume', f'{HOME}/union/win11:/shared',
+
+	# '--env', 'VERSION=core11',
+	'--env', 'VERSION=tiny11',
+    '--env', 'DISK_SIZE=64G',
+    '--env', 'CPU_CORES=2',
+    '--env', 'RAM_SIZE=4G',
+    '--env', 'WIDTH=1280',
+    '--env', 'HEIGHT=720',
+
+	'--env', 'REGION=en-US',
+	'--env', 'KEYBOARD=en-US',
+    '--env', 'LANGUAGE=English',
+
+    '--env', 'USERNAME=Docker',
+    '--env', 'PASSWORD=admin',
+    '--env', 'AUTOLOGIN=Y',
+
+	'--stop-timeout', '120',
+]
 
 # Setup USB Drive access, if requested
-if [[ -b $1 ]]
-then
-	if [[ ! -w $1 ]]
-	then
-		# TODO test if I need to specify my user group as well
-		echo "Must run first: chown '$(whoami)' '$1'"
-		exit 1
-	fi
-	args=(
-		"${args[@]}"
-		--device="$1":/disk2
-	)
-fi
+try:
+    usb_fp = Path(sys.argv[1])
+except IndexError:
+    pass
+else:
+    if usb_fp.is_block_device():
+        if not os.access(usb_fp, os.W_OK):
+            # TODO test if I need to specify my user group as well
+            print(f"Must run first: chown '{os.getuid()}' '{usb_fp}'")
+            sys.exit(1)
 
-podman run "${args[@]}"
+        con_args += [f"--device={usb_fp}:/disk2"]
+
+# Setup and start container
+if MUTABLE:
+    # Run Windows (session changes stick)
+    con_args += ['--volume', 'win11:/storage']
+    run_windows(con_args)
+else:
+    # Check that win11 vol exists
+    p = sp.run(
+        (
+            'podman',
+            'volume',
+            'ls',
+            '--format={{.Name}}',
+        ),
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    if not 'win11' in p.stdout.strip().splitlines():
+        print("error: No 'win11' volume found; cannot use mutable mode")
+        sys.exit(1)
+
+    # Enter tmpfs context
+    with TemporaryDirectory() as td:
+        # Setup temp dir
+        win11vol = Path(td, 'win11')
+        win11vol.mkdir()
+        win11vol.chmod(0o770)
+        con_args += [f'--volume={win11vol}:/storage']
+
+        # Clone Windows 11 volume to tmpfs
+        clone_img_name = 'alpine-tar'
+        sp.run(
+            (
+                'podman',
+                'build',
+                '--file=-',
+                '--tag', clone_img_name,
+            ),
+            check=True,
+            text=True,
+            input="""
+                FROM alpine:edge
+                RUN apk add --no-cache bash tar pv
+            """,
+        )
+        sp.run(
+            (
+                'podman',
+                'run',
+                '--rm',
+                '-t',
+                '-v=win11:/src/:ro',
+                f'-v={win11vol}:/dst/',
+                clone_img_name,
+                'bash', '-c', '''
+                    tar --sparse -cf - -C /src/ . | pv | tar -xf - -C /dst/
+                ''',
+            ),
+            check=True,
+        )
+
+        # Run Windows (all session changes lost upon shutdown)
+        msg = "!WARNING: RUNNING IN IMMUTABLE MODE; ALL CHANGES WILL BE LOST!"
+        print('!'*len(msg))
+        print(msg)
+        print(msg)
+        print(msg)
+        print('!'*len(msg))
+        run_windows(con_args)
+
 
 
 # TODO
