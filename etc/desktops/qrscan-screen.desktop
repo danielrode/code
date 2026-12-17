@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=qrscan-screen - Copy contents of on-screen QR code
+Exec=qrscan-screen
+Terminal=false
