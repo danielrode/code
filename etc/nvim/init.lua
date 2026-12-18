@@ -27,15 +27,10 @@ require('mini.diff').setup {
 
 -- Better comments
 vim.pack.add({{
-    src = 'https://github.com/numtostr/comment.nvim',
-    version = 'master',
+    src = 'https://github.com/nvim-mini/mini.comment',
+    version = 'stable',
 }})
-require('Comment').setup()
--- vim.pack.add({{
---     src = 'https://github.com/folke/ts-comments.nvim',
---     version = 'stable',
--- }})
--- require("ts-comments").setup()
+require('mini.comment').setup()
 
 -- Auto bullet (lists)
 vim.pack.add({{
@@ -109,49 +104,6 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Keybinding cheat sheet
-vim.pack.add({{
-    src = 'https://github.com/nvim-mini/mini.clue',
-    version = 'stable',
-}})
-local miniclue = require('mini.clue')
-miniclue.setup {
-    triggers = {
-        -- Leader triggers
-        { mode = { 'n', 'x' }, keys = '<Leader>' },
-        -- `[` and `]` keys
-        { mode = 'n', keys = '[' },
-        { mode = 'n', keys = ']' },
-        -- Built-in completion
-        { mode = 'i', keys = '<C-x>' },
-        -- `g` key
-        { mode = { 'n', 'x' }, keys = 'g' },
-        -- Marks
-        { mode = { 'n', 'x' }, keys = "'" },
-        { mode = { 'n', 'x' }, keys = '`' },
-        -- Registers
-        { mode = { 'n', 'x' }, keys = '"' },
-        { mode = { 'i', 'c' }, keys = '<C-r>' },
-        -- Window commands
-        { mode = 'n', keys = '<C-w>' },
-        -- `z` key
-        { mode = { 'n', 'x' }, keys = 'z' },
-    },
-    clues = {
-        -- todo Enhance this by adding descriptions for <Leader> mapping groups
-        miniclue.gen_clues.square_brackets(),
-        miniclue.gen_clues.builtin_completion(),
-        miniclue.gen_clues.g(),
-        miniclue.gen_clues.marks(),
-        miniclue.gen_clues.registers(),
-        miniclue.gen_clues.windows(),
-        miniclue.gen_clues.z(),
-    },
-    window = {
-        delay = 0,  -- milliseconds
-    }
-}
-
 -- Select via indentation level
 vim.pack.add({{
     src = 'https://github.com/nvim-mini/mini.indentscope',
@@ -216,62 +168,53 @@ require('mini.splitjoin').setup {
 -- Fuzzy menus/selectors
 vim.pack.add({
     {
-        src = 'https://github.com/nvim-mini/mini.pick',
-        version = 'stable',
+        src = 'https://github.com/nvim-telescope/telescope.nvim',
+        version = 'master',
     },
     {
-        src = 'https://github.com/nvim-mini/mini.extra',
-        version = 'stable',
+        src = 'https://github.com/nvim-lua/plenary.nvim',
+        version = 'master',
     },
 
 })
-require('mini.extra').setup()
-require('mini.pick').setup {
-    mappings = {
-        stop = '<Esc>',
-
-        caret_left  = '<Left>',
-        caret_right = '<Right>',
-        move_start = '<Home>',
-
-        -- choose            = '<CR>',
-        choose            = '',
-        choose_in_tabpage = '<CR>',
-        choose_in_split   = '<C-Down>',
-        choose_in_vsplit  = '<C-Right>',
-        choose_marked     = '<C-CR>',
-
-        delete_char       = '<BS>',
-        delete_char_right = '<Del>',
-        delete_left       = '<C-u>',
-        delete_word       = '<C-w>',
-
-        mark     = '<space>',
-        mark_all = '<C-a>',
-        refine_marked = '<M-Space>',
-
-        toggle_preview = '<Tab>',
-    },
-}
-vim.keymap.set(
-    -- TODO use MiniExtra.pickers.git_files when in git repo
-    {'n', 'v'},
-    '<leader>f',
-    '<cmd>Pick explorer cwd="."<CR>',
-    { desc = "Files" }
-)
-vim.keymap.set(
-    {'n', 'v'},
-    '<leader>b',
-    '<cmd>Pick buffers<CR>',
-    { desc = "Buffers" }
-)
-vim.keymap.set(
-    {'n', 'v'},
-    '<leader>h',
-    '<cmd>Pick help<CR>',
-    { desc = "Help topics" }
-)
+require('telescope').setup()
+vim.keymap.set("n", "<leader>f", function()
+    require("telescope.builtin").find_files({
+        no_ignore=true,
+        hidden=true,
+        file_ignore_patterns={ "^%.git/" },
+        attach_mappings = function(prompt_bufnr, map)
+            local actions = require("telescope.actions")
+            map("i", "<CR>", actions.select_tab)
+            map("n", "<CR>", actions.select_tab)
+            return true
+        end,
+    })
+end, { desc = "File picker" })
+vim.keymap.set("n", "<leader>b", function()
+    require("telescope.builtin").buffers()
+end, { desc = "Buffer picker" })
+vim.keymap.set("n", "<leader>h", function()
+    require("telescope.builtin").help_tags()
+end, { desc = "Help picker" })
+vim.keymap.set("n", "<leader>'", function()
+    require("telescope.builtin").marks()
+end, { desc = "Mark picker" })
+vim.keymap.set("n", '<leader>"', function()
+    require("telescope.builtin").registers()
+end, { desc = "Register picker" })
+-- vim.keymap.set(
+--     {'n', 'v'},
+--     '<leader>b',
+--     '<cmd>Pick buffers<CR>',
+--     { desc = "Buffers" }
+-- )
+-- vim.keymap.set(
+--     {'n', 'v'},
+--     '<leader>h',
+--     '<cmd>Pick help<CR>',
+--     { desc = "Help topics" }
+-- )
 
 -- Extend jump (f, F, t, T) to work on multiple lines
 vim.pack.add({{
@@ -383,6 +326,49 @@ end)
 -- vim.keymap.set({ "x", "o" }, "as", function()
 --   tsto.select_textobject("@local.scope", "locals")
 -- end)
+
+-- Keybinding cheat sheet
+vim.pack.add({{
+    src = 'https://github.com/nvim-mini/mini.clue',
+    version = 'stable',
+}})
+local miniclue = require('mini.clue')
+miniclue.setup {
+    triggers = {
+        -- Leader triggers
+        { mode = { 'n', 'x' }, keys = '<Leader>' },
+        -- `[` and `]` keys
+        { mode = 'n', keys = '[' },
+        { mode = 'n', keys = ']' },
+        -- Built-in completion
+        { mode = 'i', keys = '<C-x>' },
+        -- `g` key
+        { mode = { 'n', 'x' }, keys = 'g' },
+        -- Marks
+        { mode = { 'n', 'x' }, keys = "'" },
+        { mode = { 'n', 'x' }, keys = '`' },
+        -- Registers
+        { mode = { 'n', 'x' }, keys = '"' },
+        { mode = { 'i', 'c' }, keys = '<C-r>' },
+        -- Window commands
+        { mode = 'n', keys = '<C-w>' },
+        -- `z` key
+        { mode = { 'n', 'x' }, keys = 'z' },
+    },
+    clues = {
+        -- todo Enhance this by adding descriptions for <Leader> mapping groups
+        miniclue.gen_clues.square_brackets(),
+        miniclue.gen_clues.builtin_completion(),
+        miniclue.gen_clues.g(),
+        miniclue.gen_clues.marks(),
+        miniclue.gen_clues.registers(),
+        miniclue.gen_clues.windows(),
+        miniclue.gen_clues.z(),
+    },
+    window = {
+        delay = 0,  -- milliseconds
+    }
+}
 
 
 -------------------------------------------------------------------------------

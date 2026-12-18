@@ -34,6 +34,11 @@
       "src": "https://github.com/nvim-mini/mini.clue",
       "version": "'stable'"
     },
+    "mini.comment": {
+      "rev": "849c243e0fc5265c95e751cf8ece23f20daa4dd5",
+      "src": "https://github.com/nvim-mini/mini.comment",
+      "version": "'stable'"
+    },
     "mini.diff": {
       "rev": "92385df93f81a0934e50c03615865041bc074b28",
       "src": "https://github.com/nvim-mini/mini.diff"
@@ -85,9 +90,24 @@
       "rev": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
+    "plenary.nvim": {
+      "rev": "50012918b2fc8357b87cff2a7f7f0446e47da174",
+      "src": "https://github.com/nvim-lua/plenary.nvim",
+      "version": "'master'"
+    },
+    "telescope.nvim": {
+      "rev": "5255aa27c422de944791318024167ad5d40aad20",
+      "src": "https://github.com/nvim-telescope/telescope.nvim",
+      "version": "'master'"
+    },
     "tokyonight.nvim": {
       "rev": "545d72cde6400835d895160ecb5853874fd5156d",
       "src": "https://github.com/folke/tokyonight.nvim",
+      "version": "'stable'"
+    },
+    "ts-comments.nvim": {
+      "rev": "79e4337e4231ff8ca33dab85162b5ee8e78f22ce",
+      "src": "https://github.com/folke/ts-comments.nvim",
       "version": "'stable'"
     }
   }
