@@ -87,6 +87,7 @@ abbr --add m micro
 abbr --add rp realpath
 abbr --add py python3
 abbr --add zj zellij
+abbr --add g git
 
 # Mnemonics
 abbr --add log svlogtail
