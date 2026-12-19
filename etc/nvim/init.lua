@@ -177,12 +177,18 @@ vim.pack.add({
     },
 
 })
-require('telescope').setup()
+require('telescope').setup({ defaults = {
+    mappings = {
+        i = {
+            ["<Esc>"] = require('telescope.actions').close,
+        },
+    },
+}})
 vim.keymap.set("n", "<leader>f", function()
     require("telescope.builtin").find_files({
         no_ignore=true,
-        hidden=true,
-        file_ignore_patterns={ "^%.git/" },
+        hidden=false,
+        -- file_ignore_patterns={ "^%.git/", ^%.trash/ },
         attach_mappings = function(prompt_bufnr, map)
             local actions = require("telescope.actions")
             map("i", "<CR>", actions.select_tab)
