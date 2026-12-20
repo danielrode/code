@@ -2,11 +2,13 @@
 # author: daniel rode
 # dependencies: fish
 # created: 31 may 2026
-# updated: 28 nov 2026
+# updated: 19 dec 2026
 
 
-# Start a shell in a unique temp directory. Once the shell exits, destroy that
-# temp directory.
+"""Start a shell in a unique temp directory.
+
+Once the shell exits, destroy that temp directory.
+"""
 
 
 import os
@@ -19,7 +21,7 @@ from tempfile import TemporaryDirectory
 
 SHELL = [
     'fish',
-    '--private',
+    # '--private',
 ]
 
 
@@ -39,7 +41,8 @@ with TemporaryDirectory() as td:
         SHELL,
         cwd=td,
         env=os.environ | {
-            'SHELL_PROMPT_PREFIX': '\n[[PRIVATE]]'
+        #     'SHELL_PROMPT_PREFIX': '\n[[PRIVATE]]'
+            'SHELL_PROMPT_PREFIX': '\n[[EPHEMERAL DIR]]'
         }
     )
 
