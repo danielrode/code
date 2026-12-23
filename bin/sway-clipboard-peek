@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+# author: daniel rode
+# dependencies:
+#   sway
+#   wl-clipboard
+#   notify-send
+#   imv
+# created: 22 dec 2026
+# updated: -
+
+
+import subprocess as sp
+
+
+clipboard_content_type = sp.run(
+    ('wl-paste', '--list-types'),
+    check=True, text=True, capture_output=True,
+).stdout.splitlines()[0].split('/')[0]
+
+clip = sp.run(
+    ['wl-paste'],
+    check=True, capture_output=True,
+).stdout
+
+if clipboard_content_type == 'image':
+    sp.run(
+        ('imv', '-'),
+        check=True, input=clip,
+    )
+else:
+    sp.run(
+        ('notify-send', 'Clipboard', clip.decode('utf8').strip()),
+        check=True,
+    )
+

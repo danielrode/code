@@ -24,6 +24,7 @@
 #   ~/code/bin/capture-screen
 #   ~/code/bin/launch-fuzzel
 #   ~/code/bin/launch-ghostty
+#   ~/code/bin/sway-clipboard-peek
 #   fuzzel
 #   possibly others?
 
@@ -662,9 +663,8 @@ exec dbus-update-activation-environment XDG_CURRENT_DESKTOP=sway
 
 # Key Bindings: Image macros/utilities
 
-    # View image stored in clipboard (open with imv)
-    bindsym $mod+p exec wl-paste | imv -
-
+    # View content stored in clipboard
+    bindsym $mod+p exec ~/code/bin/sway-clipboard-peek
 
 # Key Bindings: Control cursor with keyboard
 
