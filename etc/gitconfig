@@ -27,6 +27,10 @@
     ls = ls-tree -r --name-only #BRANCH
     mc = merge --continue
     mnc = merge --no-commit
+    sa = stash apply
+    sl = stash list
+    sp = stash pop
+    ss = stash
 	s = status
     sw = switch
     nb = switch --create
