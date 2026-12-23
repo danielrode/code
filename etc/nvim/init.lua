@@ -498,7 +498,7 @@ vim.keymap.set(
     'n', '<leader>X', '<cmd>bdelete!<CR>',
     { desc = "Force close buffer" })
 
--- Delete selection without yanking and allow Delete key to delete empty line
+-- Delete selection without yanking and allow delete key to delete empty line
 -- under cursor in normal mode
 vim.keymap.set('v', '<del>', '"_x')
 vim.keymap.set('n', '<del>', 'v"_x', { silent = true })
@@ -531,7 +531,7 @@ vim.keymap.set({'v'}, 'R', '"_c<C-r>+<esc>`[v`]h',
 
 -- Delete empty lines within selection
 vim.keymap.set(
-    'v', 'gC',
+    'v', '<leader>c',
     [[:g/^$/d<CR>]],
     { desc = "Condense (rm empty lines)" }
 )
@@ -543,9 +543,9 @@ vim.keymap.set(
     { desc = "Select pasted" }
 )
 
+-- Move line(s) up/down
+vim.keymap.set("n", "<M-Up>", ":m .-2<CR>==", { silent = true })
+vim.keymap.set("n", "<M-Down>", ":m .+1<CR>==", { silent = true })
+vim.keymap.set("x", "<M-Up>", ":m '<-2<CR>gv=gv", { silent = true })
+vim.keymap.set("x", "<M-Down>", ":m '>+1<CR>gv=gv", { silent = true })
 
-
-
-
--- todo
--- - alt up/down moves line up/down
