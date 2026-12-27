@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# author: daniel rode
+# dependencies:
+#   python 3.10+
+# created: 26 dec 2026
+# updated: -
+
+
+"""Convert PDF to Markdown text file using PyMuPDF"""
+
+
+import sys
+import subprocess as sp
+from pathlib import Path
+
+
+EXE_NAME = Path(__file__).name  # This script's filename
+HELP = f"Usage: {EXE_NAME} SRC_PDF DST_MD"
+
+CON_IMG_TAG = 'pymupdf'
+DOCKERFILE = """
+FROM python:3.14
+RUN pip install --upgrade 'pymupdf>2.0'
+RUN pip install rapidocr
+"""
+
+
+def print2(*args, **kwargs) -> None:
+    """Print message to stderr."""
+
+    print(*args, **kwargs, file=sys.stderr)
+
+
+def main() -> None:
+    # Parse command line arguments
+    args = sys.argv[1:]
+    try:
+        src_pdf = Path(args[0])
+        out_md = Path(args[1])
+    except IndexError:
+        print2(HELP)
+        sys.exit(1)
+
+    if not src_pdf.exists():
+        print2("error: File not found:", src_pdf)
+
+    # Build PyMuPDF container
+    sp.run(
+        (
+            'podman',
+            'build',
+            '--file=-',
+            '/tmp',
+        ),
+        check=True,
+        text=True,
+        input=DOCKERFILE,
+    )
+
+    # Convert PDF to Markdown text
+    out_md.touch()
+    p = sp.run(
+        (
+            'podman',
+            'run',
+            '--rm',
+            '--mount=type=bind,src={},dst=/d.pdf,ro,z'.format(src_pdf),
+            '--mount=type=bind,src={},dst=/d.md,z'.format(out_md),
+            '--entrypoint=python3',
+            CON_IMG_TAG,
+            '-c', (
+                'import pymupdf;'
+                'from pathlib import Path;'
+                'md = pymupdf.open("/d.pdf").to_markdown();'
+                'Path("/d.md").write_text(md);'
+            ),
+        ),
+        check=True,
+        text=True,
+    )
+
+
+if __name__ == '__main__':
+    main()
+    sys.exit(0)
+
