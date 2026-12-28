@@ -252,27 +252,7 @@ def log_system_state(host):
     pass
     # TODO (see todo list at bottom)
 
-def backup(backup_paths, cred_path, dry_run_mode=False):
-    # Collect credentials for restic
-    print("Loading credentials...")
-
-    repo_addr = sp.run(
-        ['getcred', cred_path, 'username'],
-        check=True, text=True, capture_output=True
-    ).stdout
-
-    credentials = {
-        'RESTIC_PASSWORD_COMMAND': f"getcred {cred_path} password",
-    }
-    for k, v in (
-        ('B2_ACCOUNT_KEY', 'Application Key'),
-        ('B2_ACCOUNT_ID',  'Key ID'),
-    ):
-        credentials[k] = sp.run(
-            ['getcred', cred_path, v],
-            check=True, text=True, capture_output=True
-        ).stdout
-
+def backup(backup_paths, repo_addr, credentials, dry_run_mode=False):
     # Compile exclude pattern arguments for restic
     exclude_pattern_args = list()
     for pattern in UNIVERSAL_EXCLUDE_PATTERNS:
@@ -334,9 +314,36 @@ def main():
     #print("Saving system state to log files for backup...")
     #log_system_state(host)
 
-    # Backup
+    # Collect credentials for restic
+    print("Loading credentials...")
+    backup_runs = []
     for cred_path in host['cred paths']:
-        backup(host['backup paths'], cred_path, dry_run_mode=dry_run_mode)
+        repo_addr = sp.run(
+            ['getcred', cred_path, 'username'],
+            check=True, text=True, capture_output=True
+        ).stdout
+        credentials = {
+            'RESTIC_PASSWORD_COMMAND': f"getcred {cred_path} password",
+        }
+        for k, v in (
+            ('B2_ACCOUNT_KEY', 'Application Key'),
+            ('B2_ACCOUNT_ID',  'Key ID'),
+        ):
+            credentials[k] = sp.run(
+                ['getcred', cred_path, v],
+                check=True, text=True, capture_output=True,
+            ).stdout
+
+        backup_runs += [(
+            host['backup paths'],
+            repo_addr,
+            credentials,
+            dry_run_mode,
+        )]
+
+    # Backup
+    for args in backup_runs:
+        backup(*args)
 
 if __name__ == '__main__':
     main()
