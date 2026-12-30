@@ -53,8 +53,10 @@ pkgs=(
     gnupg
     # gocryptfs
     grimshot
+    htop # todo verify fedora
     imv
     kanshi
+    keepassxc
     nano  # todo verify fedora
     neovim # todo verify fedora
     nerd-fonts # todo verify fedora
@@ -67,6 +69,7 @@ pkgs=(
     patch
     pavucontrol
     pspg
+    python3-i3ipc   # todo verify fedora
     python3-pykeepass
     qalculate
     restic
@@ -109,6 +112,7 @@ then
         lf \
         liberation-fonts-ttf \
         mesa-dri \
+        polkit polkit-elogind \
         python3-dbus \
         seatd \
         socklog-void \
@@ -167,6 +171,7 @@ then
     ln -sf /etc/sv/dbus /var/service/
     ln -sf /etc/sv/socklog-unix /var/service/
     ln -sf /etc/sv/nanoklogd /var/service/
+    ln -sf /etc/sv/polkitd /var/service/
     ln -sf /etc/sv/turnstiled /var/service/
     ln -sf /etc/sv/elogind /var/service/
     ln -sf /etc/sv/seatd /var/service/

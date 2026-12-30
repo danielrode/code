@@ -2,7 +2,7 @@
 # author: daniel rode
 # dependencies:
 #   python 3.7+
-#   i3ipc
+#   python3-i3ipc
 #   neovim
 #   foot
 #   firefox
@@ -11,7 +11,7 @@
 #   google-chrome
 #   others?
 # created: 26 dec 2022
-# updated: 26 oct 2026
+# updated: 29 dec 2026
 
 
 """Spawn startup programs.
@@ -50,13 +50,13 @@ WIN_ARRANGEMENT_MESA = {
     '2': ('google-chrome',),
 }
 STARTUP_CMDS = (
-    "foot -a foot_helix nvim ~/union/notes/wiki/programs/neovim.txt",
+    "foot -a foot_nvim nvim ~/union/notes/wiki/programs/neovim.txt",
     "foot -e fish",
     "foot -a foot_htop -e htop",
     "firefox",
 )
 WIN_ARRANGEMENT = {
-    '1': ('foot', 'foot_htop', 'foot_helix',),
+    '1': ('foot', 'foot_htop', 'foot_nvim',),
     '2': ('org.mozilla.firefox',),
 }
 if HOSTNAME == 'mesa':
