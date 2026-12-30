@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # author: daniel rode
 # created: 19 jul 2025
-# updated: 18 aug 2026
+# updated: 29 dec 2026
 
 
 # Setup and configure Linux system to be how I like it.
@@ -44,17 +44,27 @@ pkgs=(
     btrfs-progs
     cargo
     chayang
+    curl  # todo verify exists for fedora
+    dbus  # todo verify fedora
     dtach
+    eza # todo verify fedora
+    font-awesome6  # todo verify exists for fedora
     fuzzel
-    gocryptfs
+    gnupg
+    # gocryptfs
     grimshot
     imv
     kanshi
+    nano  # todo verify fedora
+    neovim # todo verify fedora
+    nerd-fonts # todo verify fedora
+    NetworkManager # todo verify fedora
     mako
     meld
     mpv
     # opendoas
     openssh
+    patch
     pavucontrol
     pspg
     python3-pykeepass
@@ -62,11 +72,16 @@ pkgs=(
     restic
     ripgrep
     smartmontools
+    starship
     swaylock
     syncthing
+    tree-sitter-cli  # todo verify exists for fedora
+    Waybar  # todo check fedora
+    wget  # todo verify fedora
     xdg-desktop-portal
     zathura
     zathura-pdf-mupdf
+    zoxide  # todo verify exists for fedora
 )
 if cmd_exists dnf
 then
@@ -87,19 +102,27 @@ then
         "${pkgs[@]}" \
         acl-progs \
         delta \
+        elogind \
         fd \
         fuse-archivemount \
         go \
         lf \
         liberation-fonts-ttf \
+        mesa-dri \
+        python3-dbus \
+        seatd \
         socklog-void \
         turnstile \
+        vpm \
+        vsv \
+        vulkan-loader \
     ;
 fi
 
 # Install system config files and assets
 env CODE_REPO="$CODE_REPO" "$CODE_REPO"/bin/install-system
 cmd_exists systemctl && systemctl daemon-reload
+udevadm hwdb --update && udevadm control --reload-rules && udevadm trigger
 
 # Prevent user processes from dying on logout
 loginctl enable-linger "$user"
@@ -131,12 +154,23 @@ fi
 # TODO monitor /var/spool/mail/daniel and notify me via email
 # TODO make this work on void too
 
+# Add user to needed groups on Void
+if [[ -e /etc/rc.local ]]
+then
+    sudo usermod -aG wheel,network "$user"
+    # TODO notify user they must log out and back in for changes to take effect
+fi
+
 # Enable Void system services
 if [[ -d /var/service/ ]]
 then
+    ln -sf /etc/sv/dbus /var/service/
     ln -sf /etc/sv/socklog-unix /var/service/
     ln -sf /etc/sv/nanoklogd /var/service/
     ln -sf /etc/sv/turnstiled /var/service/
+    ln -sf /etc/sv/elogind /var/service/
+    ln -sf /etc/sv/seatd /var/service/
+    ln -sf /etc/sv/NetworkManager /var/service/
 fi
 
 # Configure Void system
@@ -160,7 +194,7 @@ then
  #
 -manage_rundir = yes
 +manage_rundir = no
- 
+
  # Whether to export DBUS_SESSION_BUS_ADDRESS into the
  # environment. When enabled, this will be exported and
 EOF
@@ -186,3 +220,7 @@ EOF
     uid=1000
     ln -sf /etc/sv/cgroup"$uid" /var/service/
 fi
+
+# Install foot
+cmd_exists foot || "/home/$user/code/bin/install-foot"
+

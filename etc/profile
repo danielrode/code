@@ -6,7 +6,7 @@
 
 # Dependencies:
 #   fish
-#   swaywm
+#   sway
 
 
 # Set default file and dir permissions
@@ -40,21 +40,11 @@ if [ -z "$XDG_SESSION_TYPE" ] \
 then
     echo "Initializing session..."
 
-    # Mount encrypted vault
-    while ! mountpoint --quiet ~/.crypt
-    do
-        gocryptfs ~/union/gocryptfs/dotcrypt/ ~/.crypt/
-    done
-
     # Start Sway
-    [ ! -f "$HOME/.sway-session-stdout.log" ] || mv \
-        "$HOME/.sway-session-stdout.log" "$HOME/.sway-session-stdout.log.old"
-
-    [ ! -f "$HOME/.sway-session-stderr.log" ] || mv \
-        "$HOME/.sway-session-stderr.log" "$HOME/.sway-session-stderr.log.old"
+    [ ! -f "$HOME/.sway-session.log" ] || mv \
+        "$HOME/.sway-session.log" "$HOME/.sway-session.log.old"
 
     exec "$HOME/code/bin/launch-swaywm" \
-        > "$HOME/.sway-session-stdout.log" \
-        2> "$HOME/.sway-session-stderr.log" \
+        2>&1 > "$HOME/.sway-session.log" \
     ;
 fi

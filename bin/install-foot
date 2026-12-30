@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# author: Daniel Rode
-# created: 04 Nov 2025
-# updated: 05 Nov 2025
+# author: daniel rode
+# created: 04 nov 2025
+# updated: 29 dec 2025
 
 
 set -e
 
 
-sudo dnf install \
+# Install build and runtime dependencies
+common_pkgs=(
     bash-completion \
     cmake \
     fcft \
@@ -18,8 +19,6 @@ sudo dnf install \
     freetype \
     libnotify \
     libutempter \
-    libwayland-client \
-    libwayland-cursor \
     libxkbcommon \
     libxkbcommon-devel \
     meson \
@@ -28,21 +27,53 @@ sudo dnf install \
     pixman \
     pixman-devel \
     scdoc \
-    tllist-devel \
-    utf8proc \
     wayland-devel \
-    wayland-protocols-devel \
     xdg-utils \
-;
+)
+if command -v dnf
+then
+    sudo dnf install \
+        "${common_pkgs[@]}" \
+        libwayland-client \
+        libwayland-cursor \
+        tllist-devel \
+        utf8proc \
+        wayland-protocols-devel \
+    ;
+elif command -v xbps-install
+then
+    sudo xbps-install -Sy \
+        "${common_pkgs[@]}" \
+        libwaylandpp \
+        pkg-config \
+        tllist \
+        libutf8proc \
+        wayland-protocols \
+    ;
+else
+    echo "error: Unknown system package manager"
+    exit 1
+fi
 
+# Clone foot code to temp dir
+tmpdir="$(mktemp -d)"
+function cleanup() { cd; rm -fr -- "$tmpdir"; }
+trap cleanup EXIT
+
+cd "$tmpdir"
 git clone https://github.com/danielrode/foot
 cd foot
+
+# Apply ctrl+c keybind patch
+git config user.name none
+git config user.email none
 
 git tag --sort=-creatordate | head -1
 git checkout "$(git tag --sort=-creatordate | head -1)"
 git cherry-pick 92b00022f8171592e547785940d1a9aecadc1e14
 git cherry-pick 87d32aaaf368fb513478e793ae0f57d3a6f505a0
 
+# Build and install foot
 mkdir -p bld/release && cd bld/release
 meson setup --buildtype=release --prefix=/usr/local -Db_lto=true ../..
 ninja
